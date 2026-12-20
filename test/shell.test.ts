@@ -148,4 +148,16 @@ describe("shell runtime", () => {
     );
     expect(readonly.exitCode).not.toBe(0);
   });
+
+  it("hints at caps when chmod is rejected", async () => {
+    const runtime = await setup();
+    const file = await runtime.exec("chmod 444 /company/name");
+    expect(file.exitCode).not.toBe(0);
+    expect(file.stderr).toContain("caps /company/name");
+    expect(file.stderr).toContain("cat /.caps/company/name");
+
+    const directory = await runtime.exec("chmod 555 /company/departments");
+    expect(directory.exitCode).not.toBe(0);
+    expect(directory.stderr).toContain("cat /.caps/company/departments/.stat");
+  });
 });

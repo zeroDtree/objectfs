@@ -48,5 +48,14 @@ describe("structural constraints", () => {
   it("rejects chmod because object policy is not a Unix mode", async () => {
     const fs = await setup();
     await expect(fs.chmod("/company/name", 0o444)).rejects.toThrow(/EPERM/);
+    await expect(fs.chmod("/company/name", 0o444)).rejects.toThrow(
+      /caps \/company\/name/,
+    );
+    await expect(fs.chmod("/company/name", 0o444)).rejects.toThrow(
+      /cat \/\.caps\/company\/name/,
+    );
+    await expect(fs.chmod("/company/departments", 0o555)).rejects.toThrow(
+      /cat \/\.caps\/company\/departments\/\.stat/,
+    );
   });
 });

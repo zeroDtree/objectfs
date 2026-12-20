@@ -2,6 +2,7 @@ import { Bash, MountableFs, type BashExecResult, type BashOptions } from "just-b
 import { ObjectFsAdapter } from "./adapter.js";
 import { CapsFs } from "./caps-fs.js";
 import { capsCommand } from "./commands/caps.js";
+import { chmodCommand } from "./commands/chmod.js";
 import { editCommand } from "./commands/edit.js";
 import { runCommand } from "./commands/run.js";
 import {
@@ -63,7 +64,12 @@ export class ObjectFsRuntime {
     const options: BashOptions = {
       fs: this.fs,
       cwd: this.cwd,
-      customCommands: [capsCommand(this.objects), editCommand, runCommand(this.objects)],
+      customCommands: [
+        capsCommand(this.objects),
+        chmodCommand,
+        editCommand,
+        runCommand(this.objects),
+      ],
     };
     if (this.config.commands.python) {
       options.python = true;

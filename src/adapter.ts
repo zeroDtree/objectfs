@@ -179,8 +179,8 @@ export class ObjectFsAdapter implements IFileSystem {
   }
 
   async chmod(path: string, _mode: number): Promise<void> {
-    await this.provider.lstat(path);
-    throw eperm(`chmod is not supported for object nodes '${normalizePath(path)}'`);
+    const stat = await this.provider.lstat(path);
+    throw eperm(chmodHint(stat.path, stat.kind === "directory"));
   }
 
   async symlink(target: string, linkPath: string): Promise<void> {
@@ -254,6 +254,21 @@ export class ObjectFsAdapter implements IFileSystem {
       }
     }
   }
+}
+
+function chmodHint(path: string, directory: boolean): string {
+  const capsPath =
+    path === "/"
+      ? "/.caps/.stat"
+      : directory
+        ? `/.caps${path}/.stat`
+        : `/.caps${path}`;
+  return [
+    `chmod is not supported for object nodes '${path}'`,
+    "ObjectFS uses capabilities instead of Unix modes.",
+    `Inspect them with: caps ${path}`,
+    `Or: cat ${capsPath}`,
+  ].join("\n");
 }
 
 function toFsStat(stat: NodeStat, asSymlink: boolean): FsStat {
