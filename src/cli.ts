@@ -2,10 +2,15 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import { companyTree } from "../examples/company.js";
+import { loadConfig } from "./config.js";
 import { createRuntime } from "./runtime.js";
 
 async function main(argv: string[]): Promise<number> {
-  const runtime = await createRuntime({ tree: companyTree, cwd: "/" });
+  const runtime = await createRuntime({
+    tree: companyTree,
+    cwd: "/",
+    config: await loadConfig(),
+  });
   const command = readCommandFlag(argv);
 
   if (command !== undefined) {

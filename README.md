@@ -134,6 +134,26 @@ await runtime.exec("ls /");
 | `edit PATH --old OLD --new NEW [...]` | Replace each `OLD` once |
 | `run PATH` | Execute an action |
 
+## Configuration
+
+[`objectfs.config.json`](objectfs.config.json) controls optional just-bash runtimes. The default policy keeps the safe built-in command set:
+
+```json
+{
+  "commands": {
+    "python": false,
+    "javascript": false,
+    "network": false
+  },
+  "network": {
+    "allowedUrlPrefixes": [],
+    "allowedMethods": ["GET", "HEAD"]
+  }
+}
+```
+
+Set `python`, `javascript`, or `network` to `true` to enable those runtimes. Network access also requires at least one `allowedUrlPrefixes` entry. The CLI loads this file from the current directory; `createRuntime()` can take the same object as `config`.
+
 ## Development
 
 ```bash

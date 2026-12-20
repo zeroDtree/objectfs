@@ -3,6 +3,12 @@ export { CapsFs } from "./caps-fs.js";
 export { MemoryObjectProvider } from "./memory-provider.js";
 export { ObjectFsRuntime, createRuntime } from "./runtime.js";
 export {
+  defaultConfig,
+  loadConfig,
+  parseConfig,
+  type ObjectFsConfig,
+} from "./config.js";
+export {
   action,
   collection,
   json,

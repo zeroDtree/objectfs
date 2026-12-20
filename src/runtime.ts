@@ -1,9 +1,16 @@
-import { Bash, MountableFs, type BashExecResult } from "just-bash";
+import { Bash, MountableFs, type BashExecResult, type BashOptions } from "just-bash";
 import { ObjectFsAdapter } from "./adapter.js";
 import { CapsFs } from "./caps-fs.js";
 import { capsCommand } from "./commands/caps.js";
 import { editCommand } from "./commands/edit.js";
 import { runCommand } from "./commands/run.js";
+import {
+  assertConfig,
+  defaultConfig,
+  parseConfig,
+  toBashNetwork,
+  type ObjectFsConfig,
+} from "./config.js";
 import { MemoryObjectProvider } from "./memory-provider.js";
 import type { ObjectProvider } from "./provider.js";
 import type { SchemaValue } from "./schema.js";
@@ -12,6 +19,7 @@ export interface ObjectFsRuntimeOptions {
   provider?: ObjectProvider;
   tree?: Record<string, SchemaValue>;
   cwd?: string;
+  config?: ObjectFsConfig;
 }
 
 export class ObjectFsRuntime {
@@ -20,6 +28,7 @@ export class ObjectFsRuntime {
   readonly caps: CapsFs;
   readonly fs: MountableFs;
   readonly bash: Bash;
+  readonly config: ObjectFsConfig;
   cwd: string;
 
   constructor(options: ObjectFsRuntimeOptions = {}) {
@@ -32,11 +41,8 @@ export class ObjectFsRuntime {
       mounts: [{ mountPoint: "/.caps", filesystem: this.caps }],
     });
     this.cwd = options.cwd ?? "/";
-    this.bash = new Bash({
-      fs: this.fs,
-      cwd: this.cwd,
-      customCommands: [capsCommand(this.objects), editCommand, runCommand(this.objects)],
-    });
+    this.config = options.config ? parseConfig(options.config) : parseConfig(defaultConfig);
+    this.bash = new Bash(this.bashOptions());
   }
 
   async ready(): Promise<void> {
@@ -50,6 +56,26 @@ export class ObjectFsRuntime {
       this.cwd = next;
     }
     return result;
+  }
+
+  private bashOptions(): BashOptions {
+    assertConfig(this.config);
+    const options: BashOptions = {
+      fs: this.fs,
+      cwd: this.cwd,
+      customCommands: [capsCommand(this.objects), editCommand, runCommand(this.objects)],
+    };
+    if (this.config.commands.python) {
+      options.python = true;
+    }
+    if (this.config.commands.javascript) {
+      options.javascript = true;
+    }
+    const network = toBashNetwork(this.config);
+    if (network) {
+      options.network = network;
+    }
+    return options;
   }
 }
 

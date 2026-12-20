@@ -1,0 +1,11 @@
+{
+  "commands": {
+    "python": false,
+    "javascript": false,
+    "network": false
+  },
+  "network": {
+    "allowedUrlPrefixes": [],
+    "allowedMethods": ["GET", "HEAD"]
+  }
+}
